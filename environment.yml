@@ -1,9 +1,9 @@
-name: lxr
+name: deepcis
 channels:
-  - https://mirrors.tuna.tsinghua.edu.cn/anaconda/pkgs/main/
-  - https://mirrors.tuna.tsinghua.edu.cn/anaconda/pkgs/free/
-  - https://repo.anaconda.com/pkgs/main
-  - https://repo.anaconda.com/pkgs/r
+  - pytorch
+  - nvidia
+  - bioconda
+  - defaults
 dependencies:
   - python=3.11
   - pandas
@@ -12,4 +12,3 @@ dependencies:
   - torchaudio==2.3.1
   - pytorch-cuda=12.1
   - bedtools
-prefix: /data2/home/lixr/.conda/envs/lxr
