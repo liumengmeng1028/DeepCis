@@ -11,7 +11,7 @@ This repository accompanies *DeepCis: A Transformer-based Multi-Omics Framework 
 From a Linux shell with Python available, run the lightweight preprocessing check in an isolated environment:
 
 ```bash
-git clone --branch v1.0-manuscript [https://github.com/liumengmeng1028/DeepCis.git](https://github.com/liumengmeng1028/DeepCis.git)
+git clone --branch v1.0-manuscript https://github.com/liumengmeng1028/DeepCis.git
 cd DeepCis
 python -m venv .venv
 source .venv/bin/activate
@@ -79,7 +79,7 @@ The manuscript uses GM12878, HepG2, K562, and HeLaS3 for model development, rese
 
 - **Splits.** `dataprocessing/g2.py` illustrates the manuscript split for 64-component inputs (`g3.py` includes H1 and holds out `chr18` alongside `chr6`). For a 32-component run under the manuscript split, point the merge paths to the 32-component inputs and output directory. `g_combine_h5.py` pools K562 chromosomes for scoring.
 - **Feature selection.** Exhaustive epigenomic subset search (`2–6` features) is performed strictly on the validation chromosome (`chr16`) to prevent test-set leakage.
-- **Regulatory Contribution Score (RCS).** Raw RCS ($\text{RCS}_{\text{raw}}$) is defined as the head-averaged pre-softmax gene-to-cCRE attention logit (exported as `attn_score`), followed by a within-gene softmax over valid cCREs ($\text{RCS}_{\text{norm}}$). The K562 AUC script computes within-gene softmax directly from `attn_score` over matched enhancer–gene pairs.
+- **Regulatory Contribution Score (RCS).** Raw RCS (`RCS_raw`) is defined as the head-averaged pre-softmax gene-to-cCRE attention logit (exported as `attn_score`), followed by a within-gene softmax over valid cCREs (`RCS_norm`). The K562 AUC script computes within-gene softmax directly from `attn_score` over matched enhancer–gene pairs.
 - **In silico masking.** The masking script masks at least one valid cCRE per gene when a knockout dictionary is supplied. For an unmasked baseline, evaluate the same samples without passing a knockout dictionary.
 
 ## Attribution and license
