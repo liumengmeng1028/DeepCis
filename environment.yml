@@ -1,0 +1,15 @@
+name: lxr
+channels:
+  - https://mirrors.tuna.tsinghua.edu.cn/anaconda/pkgs/main/
+  - https://mirrors.tuna.tsinghua.edu.cn/anaconda/pkgs/free/
+  - https://repo.anaconda.com/pkgs/main
+  - https://repo.anaconda.com/pkgs/r
+dependencies:
+  - python=3.11
+  - pandas
+  - pytorch==2.3.1
+  - torchvision==0.18.1
+  - torchaudio==2.3.1
+  - pytorch-cuda=12.1
+  - bedtools
+prefix: /data2/home/lixr/.conda/envs/lxr
