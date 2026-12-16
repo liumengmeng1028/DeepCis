@@ -168,21 +168,16 @@ if __name__ == "__main__":
     print(f"Using device: {device}")
 
     cell_line_test_dirs = {
-        # 'GM12878': './work/output/GM12878/sample/sample_overall_32_16_0703/',
-        # 'K562': './work/output/K562/sample/sample_overall_32_16_0703/',
-        # 'HepG2': './work/output/HepG2/sample/sample_overall_32_16_0703/',
-        # 'HeLaS3': './work/output/HeLaS3/sample/sample_overall_32_16_0703/',
-        'HCT116': './work/output/HCT116/sample/sample_overall_32_16_0703/',
-        'H1': './work/output/H1/sample/sample_overall_32_16_0703/',
-        'IMR90': './work/output/IMR90/sample/sample_overall_32_16_0703/',
+        'GM12878': '/data1/lixr/output/GM12878/sample/sample_overall_32_16_0703/',
+        'K562': '/data1/lixr/output/K562/sample/sample_overall_32_16_0703/',
+        'HepG2': '/data1/lixr/output/HepG2/sample/sample_overall_32_16_0703/',
+        'HeLaS3': '/data1/lixr/output/HeLaS3/sample/sample_overall_32_16_0703/',
+        'HCT116': '/data1/lixr/output/HCT116/sample/sample_overall_32_16_0703/',
     }
     failed_chr = []
-    # target_chrs = ["chr6"]
-    target_chrs = {"chr1", "chr2", "chr3", "chr4", "chr5", "chr6", "chr7", "chr8",
-                   "chr9", "chr10", "chr11", "chr12", "chr13", "chr14", "chr15", "chr16",
-                   "chr17", "chr18", "chr19", "chr20","chr21","chr22",}
+    target_chrs = ["chr6"]
 
-    WEIGHTS = "./work/model_result_new/pretrain_0707/best_model_concat_32_global_add_hic_pretrain_20250709_093017.pth"
+    WEIGHTS = "/data1/lixr/model_result_new/pretrain_0707/best_model_concat_32_global_add_hic_pretrain_20250709_093017.pth"
 
     for cell_line, test_dir_path in cell_line_test_dirs.items():
         print(f"\n======== 正在评估细胞系: {cell_line} ========")
@@ -237,3 +232,4 @@ if __name__ == "__main__":
             print(f"以下染色体在 {cell_line} 中评估失败: {', '.join(failed_chr)}")
 
     print("\n======== 所有细胞系评估完成 ========")
+
