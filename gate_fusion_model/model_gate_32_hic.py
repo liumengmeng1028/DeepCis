@@ -3,9 +3,9 @@ from torch import nn
 import torch.nn.functional as F
 from torch.cuda import device
 
-from .gate_base_model import BaseModel
-from .gate_attention import TransformerEncoder
-from .gate_positional_encoding import RelativePositionBias
+from gate_base_model import BaseModel
+from gate_attention import TransformerEncoder
+from gate_positional_encoding import RelativePositionBias
 
 class WConv(nn.Module):
     def __init__(self, **kwargs):
@@ -65,6 +65,18 @@ class HierarchicalFusion3D(nn.Module):
 
         # 3. 残差融合
         return local_feats + gate * global_expanded + self.residual(local_feats)
+        
+class ResidualGatedFusion(nn.Module):
+    def __init__(self, d_model):
+        super().__init__()
+        self.gate = nn.Sequential(
+            nn.Linear(d_model * 2, d_model),
+            nn.Sigmoid()
+        )
+
+    def forward(self, x1, x2):
+        gate = self.gate(torch.cat([x1, x2], dim=-1))
+        return x1 + gate * (x2 - x1)
 
 class Model(BaseModel):
     def __init__(self):
