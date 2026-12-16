@@ -405,7 +405,7 @@ if __name__ == "__main__":
                     attn=attn_mean,
                     E_pos=E_pos_all[i],
                     mask=E_mask_all[i],
-                    save_dir=f'./work/output/attn_result/pretrain/concat_32_global_add_hic/{cell_line}/{file_name}/cre_attn_csvs'
+                    save_dir=f'./work/output/attn_result/pretrain/concat_32_global_add_hic/{cell_line}/{file_name}/cre_attn_csvs',
                     key=key
                 )
             print(f"\n{file_name}处理完成")
