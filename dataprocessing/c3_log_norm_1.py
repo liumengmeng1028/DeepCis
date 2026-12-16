@@ -147,7 +147,7 @@ def transform_file(source: Path, target: Path, cell: str, chrom: str, split: str
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--config", default="configs/p0_1_split.json")
+    parser.add_argument("--config", default="split.local.json")
     parser.add_argument("--output-root", default=None)
     parser.add_argument("--phase", choices=("train_validation", "final_test"), default="train_validation")
     parser.add_argument("--scaler-in", default=None, help="Required for final_test; prevents refitting")
