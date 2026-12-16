@@ -2,7 +2,7 @@ import tempfile
 import os
 
 # 设置临时目录为其他位置
-tempfile.tempdir = './work/temp'
+tempfile.tempdir = '/data1/lixr/temp'
 import pandas as pd
 import torch
 from torch.utils.data import Dataset, DataLoader,get_worker_info
@@ -199,9 +199,9 @@ def single_column_ablation_evaluation(cell_line, chromosome, model, test_loader,
     return results_list
 
 def exhaustive_feature_subset_search(cell_line, chromosome, model, test_loader, device,
-                                 min_keep=2, max_keep=5, metric_key='pearson'):
+                                     min_keep=2, max_keep=6, metric_key='pearson'):
     '''
-    穷举所有可能的特征组合（从16列中取k列，k=2~14），
+    穷举所有可能的特征组合（从16列中取k列，k=2~6），
     并记录每种保留数量下最优组合的评估指标。
     '''
     total_features = test_loader.dataset[0]['E_feature'].shape[2]
@@ -224,7 +224,8 @@ def exhaustive_feature_subset_search(cell_line, chromosome, model, test_loader, 
             )
             metrics = evaluate(model, temp_loader, device)
             pearson_score = metrics.get(metric_key, -np.inf)
-            if np.isnan(pearson_score): pearson_score = -np.inf
+            if np.isnan(pearson_score):
+                pearson_score = -np.inf
 
             if pearson_score > best_pearson:
                 best_pearson = pearson_score
@@ -236,7 +237,7 @@ def exhaustive_feature_subset_search(cell_line, chromosome, model, test_loader, 
             'chrom': chromosome,
             'kept_cols': str(best_subset),
             'num_kept': k,
-            'mode': 'greedy_search',
+            'mode': 'exhaustive_search',
             'metric': metric_key,
             'pearson': best_pearson
         })
@@ -273,30 +274,29 @@ if __name__ == "__main__":
             f"使用 {torch.cuda.device_count()} 张 GPU：{', '.join([f'cuda:{i}' for i in range(torch.cuda.device_count())])}")
 
     cell_line_test_dirs = {
-        'HeLaS3': './work/output/sample_per_cell/HeLaS3/sample_overall_32_16_0703/',
-        'HepG2': './work/output/sample_per_cell/HepG2/sample_overall_32_16_0703/',
-        'GM12878': './work/output/sample_per_cell/GM12878/sample_overall_32_16_0703/',
-        'K562': './work/output/sample_per_cell/K562/sample_overall_32_16_0703/',
-        'HCT116': './work/output/sample_per_cell/HCT116/sample_overall_32_16_0703/',
-        # 'HepG2': './work/output/sample_per_cell/HepG2/sample_overall_32_16_0703/',
-        # 'HeLaS3': './work/output/sample_per_cell/HeLaS3/sample_overall_32_16_0703/',
+        'HeLaS3': '/data1/lixr/output/sample_per_cell/HeLaS3/sample_overall_32_16_0703/',
+        'HepG2': '/data1/lixr/output/sample_per_cell/HepG2/sample_overall_32_16_0703/',
+        'GM12878': '/data1/lixr/output/sample_per_cell/GM12878/sample_overall_32_16_0703/',
+        'K562': '/data1/lixr/output/sample_per_cell/K562/sample_overall_32_16_0703/',
+        'HCT116': '/data1/lixr/output/sample_per_cell/HCT116/sample_overall_32_16_0703/',
+        # 'HepG2': '/data1/lixr/output/sample_per_cell/HepG2/sample_overall_32_16_0703/',
+        # 'HeLaS3': '/data1/lixr/output/sample_per_cell/HeLaS3/sample_overall_32_16_0703/',
 
     }
     cell_line_keep_values = {
-        'HeLaS3':{'min_keep': 2, 'max_keep': 5},
-        'HepG2': {'min_keep': 4, 'max_keep': 6},
-        'GM12878': {'min_keep': 6, 'max_keep': 6},
-        'K562': {'min_keep': 6, 'max_keep': 6},
-        'HCT116': {'min_keep': 2, 'max_keep': 5},
-
+        'HeLaS3': {'min_keep': 2, 'max_keep': 6},
+        'HepG2': {'min_keep': 2, 'max_keep': 6},
+        'GM12878': {'min_keep': 2, 'max_keep': 6},
+        'K562': {'min_keep': 2, 'max_keep': 6},
+        'HCT116': {'min_keep': 2, 'max_keep': 6},
     }
     failed_chr = []
-    target_chrs = ["chr6"]
+    target_chrs = ["chr16"]
     # target_chrs = {"chr1", "chr2", "chr3", "chr4", "chr5", "chr6", "chr7", "chr8",
     #                "chr9", "chr10", "chr11", "chr12", "chr13", "chr14", "chr15", "chr16",
     #                "chr17", "chr18", "chr19", "chr20","chr21","chr22",}
 
-    WEIGHTS = "./work/model_result_new/pretrain_0707/best_model_concat_32_global_add_hic_pretrain_20250709_093017.pth"
+    WEIGHTS = "/data1/lixr/model_result_new/pretrain_0707/best_model_concat_32_global_add_hic_pretrain_20250709_093017.pth"
 
     all_results = []
 
@@ -330,7 +330,7 @@ if __name__ == "__main__":
                 max_keep = cell_line_keep_values.get(cell_line, {}).get('max_keep', 6)
 
                 # 执行贪心子集搜索
-                greedy_results = exhaustive_feature_subset_search(
+                exhaustive_results = exhaustive_feature_subset_search(
                     cell_line=cell_line,
                     chromosome=chr_name,
                     model=model,
@@ -340,13 +340,13 @@ if __name__ == "__main__":
                     max_keep=max_keep,
                     metric_key='pearson'
                 )
-                cell_line_results.extend(greedy_results)
+                cell_line_results.extend(exhaustive_results)
 
             except Exception as e:
                 print(f"[ERROR] 在评估 {cell_line} 的 {chr_name} 时发生错误: {e}")
                 continue
         # 将每个细胞系的结果保存到单独的文件
-        cell_line_output_csv = f"./work/output/analyze/random_perturbation_result/{cell_line}_exhaustive_results.csv"
+        cell_line_output_csv = f"/data1/lixr/output/analyze/random_perturbation_result/{cell_line}_exhaustive_results.csv"
         df_cell_line = pd.DataFrame(cell_line_results)
         df_cell_line.to_csv(cell_line_output_csv, index=False)
         print(f"\n{cell_line} 评估结果已保存到：{cell_line_output_csv}")
@@ -354,6 +354,6 @@ if __name__ == "__main__":
         all_results.extend(cell_line_results)
 
     df_all = pd.DataFrame(all_results)
-    output_csv = "./work/output/analyze/random_perturbation_result/all_exhaustive_results.csv"
+    output_csv = "/data1/lixr/output/analyze/random_perturbation_result/all_exhaustive_results.csv"
     df_all.to_csv(output_csv, index=False)
     print(f"\n 所有评估结果已保存到：{output_csv}")
