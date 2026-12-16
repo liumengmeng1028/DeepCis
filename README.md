@@ -11,7 +11,7 @@ This repository accompanies *DeepCis: A Transformer-based Multi-Omics Framework 
 From a Linux shell with Python available, run the lightweight preprocessing check in an isolated environment:
 
 ```bash
-git clone [https://github.com/liumengmeng1028/DeepCis.git](https://github.com/liumengmeng1028/DeepCis.git)
+git clone https://github.com/liumengmeng1028/DeepCis.git
 cd DeepCis
 python -m venv .venv
 source .venv/bin/activate
