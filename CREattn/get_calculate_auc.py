@@ -4,7 +4,7 @@ from sklearn.metrics import roc_auc_score
 
 pd.set_option('display.max_columns', None)
 
-df = pd.read_csv("/data1/lixr/output/cre_with_score/ONLY_K562_with_norm/CRE-enhancer_with_norm.csv")
+df = pd.read_csv("./work/output/cre_with_score/ONLY_K562_with_norm/CRE-enhancer_with_norm.csv")
 print(df.columns)
 print(f"原始行数：{len(df)}")
 

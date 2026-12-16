@@ -16,7 +16,8 @@ import torch.nn.functional as F
 
 device = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
 
-log_file = '/data1/lixr/test/get_K562_attention_score.log'
+log_file = './work/logs/get_K562_attention_score.log'
+os.makedirs(os.path.dirname(log_file), exist_ok=True)
 logging.basicConfig(level=logging.INFO,  # 设置日志级别为INFO
                     format='%(asctime)s - %(levelname)s - %(message)s',
                     handlers=[logging.StreamHandler(),  # 输出到控制台
@@ -227,17 +228,17 @@ def save_results(results, save_dir=None):
 if __name__ == "__main__":
     # 设备配置
     model = Model().to(device)
-    WEIGHTS = "/data1/lixr/model_result_new/pretrain_0707/best_model_concat_32_global_add_hic_pretrain_20250709_093017.pth"
+    WEIGHTS = "./work/checkpoints/best_model_concat_32_global_add_hic_pretrain.pth"
     model = load_weights(model, WEIGHTS)
     print(f"Loaded weights into model.")
 
     # 加载数据
-    enhancer_gene_path = "/data2/home/lixr/output/K562/enhancer_gene_K562.csv"
+    enhancer_gene_path = "./work/output/K562/enhancer_gene_K562.csv"
     enhancer_gene_df = pd.read_csv(enhancer_gene_path)
     target_keys = enhancer_gene_df['gene_id'].drop_duplicates().tolist()
     print(f"[Main] 待分析基因数量: {len(target_keys)}")
 
-    test_path = '/data1/lixr/output/K562/sample/merged_K562_log_norm.h5'
+    test_path = './work/output/K562/sample/merged_K562_log_norm.h5'
     test_loader = get_data_loader(test_path, target_keys=target_keys, batch_size=32, shuffle=False)
 
     # 验证加载的 key 是否匹配
@@ -248,7 +249,7 @@ if __name__ == "__main__":
 
     # 分析注意力
     results = analyze_attention(attentions, keys, E_pos_all, G_pos_all, E_mask_all, method="mean", CRE_N=180)
-    result_dir = "/data1/lixr/output/attn_result/pretrain/concat_32_global_add_hic/ONLY_K562_with_norm/"
+    result_dir = "./work/output/attn_result/pretrain/concat_32_global_add_hic/ONLY_K562_with_norm/"
     save_results(results, save_dir=result_dir)
 
 
