@@ -1,6 +1,6 @@
 # Input data
 
-The accessions below follow Supplementary Table 1. Search [ENCODE](https://www.encodeproject.org/) for `ENCFF` files and [4D Nucleome](https://data.4dnucleome.org/) for `4DNFI` files. Candidate cis-regulatory elements (cCREs) are obtained from [SCREEN](https://screen.encodeproject.org/). All models expect a fixed 16-channel epigenomic input tensor per cCRE in consistent assay order; because `EP300` ChIP-seq data are unavailable for `HCT116` (`-`), the `EP300` channel is zero-padded during sample construction to preserve input dimensionality.
+The accessions below follow Supplementary Table 1. Search [ENCODE](https://www.encodeproject.org/) for `ENCFF` files and [4D Nucleome](https://data.4dnucleome.org/) for `4DNFI` files. Candidate cis-regulatory elements (cCREs) are obtained from [SCREEN](https://screen.encodeproject.org/). All models expect a fixed 16-channel epigenomic input tensor per cCRE in consistent assay order; A dash (`-`) indicates that no accession is listed. Keep the assay order consistent across cell lines.
 
 | Assay | GM12878 | HepG2 | K562 | HeLaS3 | HCT116 |
 |---|---|---|---|---|---|
