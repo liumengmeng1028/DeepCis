@@ -1,5 +1,4 @@
-
-import os.path
+import os
 import pandas as pd
 import numpy as np
 from tqdm import tqdm
@@ -7,11 +6,12 @@ import multiprocessing as mp
 import logging
 import h5py
 
+os.makedirs("./work/logs", exist_ok=True)
 logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s - %(levelname)s - %(message)s',
     handlers=[
-        logging.FileHandler('./inputs/Reg3DNet-main/dataprocessing/pbs/f2_processing.log'),
+        logging.FileHandler("./work/logs/f2_processing.log"),
         logging.StreamHandler()
     ]
 )
@@ -38,7 +38,7 @@ def save_to_h5(output_path, chrom_data):
 
 
 def load_global_tpm():
-    tpm_path = os.path.join("./inputs/data/RNA/HepG2/HepG2_gene_tss_by_max_expr.csv")
+    tpm_path = os.path.join("/data2/home/lixr/data/RNA/HepG2/HepG2_gene_tss_by_max_expr.csv")
     tpm_df = pd.read_csv(tpm_path, sep=',', usecols=["gene_id", "gene_average"])
     return tpm_df
 # 加载合并基因和TPM数据
@@ -192,11 +192,11 @@ def process_chromosome(chrom, params):
 def main():
 
     params = {
-        'gene_dir': "./inputs/output/HepG2/up_down_CRE/all_0703",
-        'feature_dir': "./inputs/output/HepG2/feature_normalized/log_norm_chip",
-        'base_dir': "./inputs/output/HepG2/encoded_DNA_base",
-        'hic_dir': "./inputs/output/HepG2/CRE_reduce/CRE_matrix_64d/SVD/",
-        'output_dir': "./work/output/HepG2/sample/sample_overall_64_16_0703/",
+        'gene_dir': "/data2/home/lixr/output/HepG2/up_down_CRE/all_0703",
+        'feature_dir': "/data2/home/lixr/output/HepG2/feature_normalized/log_norm_chip",
+        'base_dir': "/data2/home/lixr/output/HepG2/encoded_DNA_base",
+        'hic_dir': "/data2/home/lixr/output/HepG2/CRE_reduce/CRE_matrix_64d/SVD/",
+        'output_dir': "/data1/lixr/output/HepG2/sample/sample_overall_64_16_0703/",
     }
     os.makedirs(params['output_dir'], exist_ok=True)
 
@@ -205,3 +205,7 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+
+

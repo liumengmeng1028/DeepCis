@@ -90,10 +90,24 @@ def fit_scaler(config, chunksize: int):
 
 def phase_targets(config, phase: str):
     if phase == "train_validation":
-        return [(c, h, "train" if h in config["train_chromosomes"] else "validation") for c in config["training_cell_lines"] for h in config["train_chromosomes"] + config["validation_chromosomes"]]
+        return [
+            (c, h, "train" if h in config["train_chromosomes"] else "validation")
+            for c in config["training_cell_lines"]
+            for h in config["train_chromosomes"] + config["validation_chromosomes"]
+        ]
     if phase == "final_test":
-        cells = config["training_cell_lines"] + config["unseen_cell_lines"]
-        return [(c, h, "unseen_evaluation" if c in config["unseen_cell_lines"] else "final_test") for c in cells for h in config["test_chromosomes"]]
+        targets = [
+            (c, h, "final_test")
+            for c in config["training_cell_lines"]
+            for h in config["test_chromosomes"]
+        ]
+        unseen_chroms = config.get("unseen_test_chromosomes", [f"chr{i}" for i in range(1, 23)])
+        targets.extend(
+            (c, h, "unseen_evaluation")
+            for c in config["unseen_cell_lines"]
+            for h in unseen_chroms
+        )
+        return targets
     raise ValueError(phase)
 
 
@@ -133,7 +147,7 @@ def transform_file(source: Path, target: Path, cell: str, chrom: str, split: str
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--config", default="split.local.json")
+    parser.add_argument("--config", default="configs/p0_1_split.json")
     parser.add_argument("--output-root", default=None)
     parser.add_argument("--phase", choices=("train_validation", "final_test"), default="train_validation")
     parser.add_argument("--scaler-in", default=None, help="Required for final_test; prevents refitting")
@@ -181,3 +195,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
