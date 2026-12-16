@@ -22,7 +22,7 @@ def main():
     with TemporaryDirectory() as tmp:
         folder = Path(tmp)
         config = split()
-        config.update(training_cell_lines=["A"], unseen_cell_lines=["B"], train_chromosomes=["chr1"])
+        config.update( training_cell_lines=["A"], unseen_cell_lines=["B"],train_chromosomes=["chr1"], unseen_test_chromosomes=["chr6"])
         (folder / "split.local.json").write_text(json.dumps(config), encoding="utf-8")
         for cell, chrom, scale in [("A", "chr1", 1), ("A", "chr16", 2),
                                    ("A", "chr6", 3), ("B", "chr6", 4)]:
