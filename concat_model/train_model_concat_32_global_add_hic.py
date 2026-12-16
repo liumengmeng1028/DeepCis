@@ -413,9 +413,8 @@ def evaluate_model(model, data_loader, criterion=None, device=None, compute_mse=
 if __name__ == "__main__":
     # 初始化模型
     model =Model()
-
-    # 加载预训练权重
-    PRETRAINED_WEIGHTS = "./work/chk.pth"
+    # 加载预训练权重（若从头训练可设为 None）
+    PRETRAINED_WEIGHTS = "./work/checkpoints/chk.pth"
     # PRETRAINED_WEIGHTS = None
 
     train_paths = './work/sample_new/sample_overall_32_16_0707/merged_train_log_norm.h5'
@@ -426,30 +425,30 @@ if __name__ == "__main__":
 
     # 训练配置
     train_config = {
-            "epoch": 200,
-            "batch_size": 32,
-            "lr": 1e-4,
-            "warmup_epochs": 0,
-            "warmup_init_lr": 1e-8,
-            "device": "cuda:0" if torch.cuda.is_available() else "cpu",
-            "grad_clip": 1.0,
-            "timestamp": timestamp,
-            "save_path": f'./work/model_result_new/pretrain_0707/best_model_concat_32_global_add_hic_nopretrain_{timestamp}.pth',
-            "patience": 15,
-            "log_dir": "./work/model_result_new/pretrain_0707/logs/concat_32_global_add_hic",
-            "checkpoint_dir": "./work/model_result_new/pretrain_0707/checkpoints/concat_32_global_add_hic",
-            "keep_checkpoints": 200,
-            "checkpoint_interval": 1,  # 每隔多少epoch保存一次检查点
-            "log_level": "DEBUG",  # 日志级别
-            "betas": (0.9, 0.999),
-            "freeze_patterns": ['embed_genome',]
+        "epoch": 200,
+        "batch_size": 32,
+        "lr": 1e-4,
+        "warmup_epochs": 0,
+        "warmup_init_lr": 1e-8,
+        "device": "cuda:0" if torch.cuda.is_available() else "cpu",
+        "grad_clip": 1.0,
+        "timestamp": timestamp,
+        "save_path": "./work/checkpoints/best_model_concat_32_global_add_hic_pretrain.pth",
+        "patience": 15,
+        "log_dir": "./work/logs/concat_32_global_add_hic",
+        "checkpoint_dir": "./work/checkpoints/concat_32_global_add_hic",
+        "keep_checkpoints": 200,
+        "checkpoint_interval": 1,  # 每隔多少epoch保存一次检查点
+        "log_level": "INFO",  # 日志级别
+        "betas": (0.9, 0.999),
+        "freeze_patterns": ['embed_genome',]
     }
 
     print(train_paths)
     # 加载数据
-    train_loader = get_data_loader(train_paths, batch_size=train_config['batch_size'])
-    val_loader = get_data_loader(val_paths, batch_size=train_config['batch_size'], shuffle=False)
-    # test_loader = get_data_loader(test_paths, batch_size=train_config['batch_size'], shuffle=False)
+    train_loader = get_data_loader(train_paths, batch_size=train_config['batch_size'], shuffle=True, drop_last=True)
+    val_loader = get_data_loader(val_paths, batch_size=train_config['batch_size'], shuffle=False, drop_last=False)
+    # test_loader = get_data_loader(test_paths, batch_size=train_config['batch_size'], shuffle=False, drop_last=False)
 
     # 开始训练
     best_model, history = train_model(
@@ -468,3 +467,6 @@ if __name__ == "__main__":
     #     device=torch.device(train_config['device']),
     #     compute_mse=True
     # )
+
+
+

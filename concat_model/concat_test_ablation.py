@@ -218,9 +218,6 @@ if __name__ == "__main__":
         'K562': './work/output/K562/sample/sample_overall_32_16_0703/',
         'HepG2': './work/output/HepG2/sample/sample_overall_32_16_0703/',
         'HeLaS3': './work/output/HeLaS3/sample/sample_overall_32_16_0703/',
-        # 'HCT116': './work/output/HCT116/sample/sample_overall_32_16_0703/',
-        # 'H1': './work/output/H1/sample/sample_overall_32_16_0703/',
-        # 'IMR90': './work/output/IMR90/sample/sample_overall_32_16_0703/',
     }
     failed_chr = []
     target_chrs = ["chr6"]
@@ -228,8 +225,7 @@ if __name__ == "__main__":
     #                "chr9", "chr10", "chr11", "chr12", "chr13", "chr14", "chr15", "chr16",
     #                "chr17", "chr18", "chr19", "chr20","chr21","chr22",}
 
-    WEIGHTS = "./work/model_result_new/pretrain_0707/best_model_concat_32_global_add_hic_pretrain_20250709_093017.pth"
-
+    WEIGHTS = "./work/checkpoints/best_model_concat_32_global_add_hic_pretrain.pth"
     all_results = []
 
     for cell_line, test_dir_path in cell_line_test_dirs.items():

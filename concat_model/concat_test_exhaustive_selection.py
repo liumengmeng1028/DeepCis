@@ -271,12 +271,11 @@ if __name__ == "__main__":
             f"使用 {torch.cuda.device_count()} 张 GPU：{', '.join([f'cuda:{i}' for i in range(torch.cuda.device_count())])}")
 
     cell_line_test_dirs = {
-        'HeLaS3': './work/output/sample_per_cell/HeLaS3/sample_overall_32_16_0703/',
-        'HepG2': './work/output/sample_per_cell/HepG2/sample_overall_32_16_0703/',
-        'GM12878': './work/output/sample_per_cell/GM12878/sample_overall_32_16_0703/',
-        'K562': './work/output/sample_per_cell/K562/sample_overall_32_16_0703/',
-        'HCT116': './work/output/sample_per_cell/HCT116/sample_overall_32_16_0703/',
-
+        'HeLaS3': './work/output/HeLaS3/sample/sample_overall_32_16_0703/',
+        'HepG2': './work/output/HepG2/sample/sample_overall_32_16_0703/',
+        'GM12878': './work/output/GM12878/sample/sample_overall_32_16_0703/',
+        'K562': './work/output/K562/sample/sample_overall_32_16_0703/',
+        'HCT116': './work/output/HCT116/sample/sample_overall_32_16_0703/',
     }
     cell_line_keep_values = {
         'HeLaS3': {'min_keep': 2, 'max_keep': 6},
@@ -291,8 +290,7 @@ if __name__ == "__main__":
     #                "chr9", "chr10", "chr11", "chr12", "chr13", "chr14", "chr15", "chr16",
     #                "chr17", "chr18", "chr19", "chr20","chr21","chr22",}
 
-    WEIGHTS = "./work/model_result_new/pretrain_0707/best_model_concat_32_global_add_hic_pretrain_20250709_093017.pth"
-
+    WEIGHTS = "./work/checkpoints/best_model_concat_32_global_add_hic_pretrain.pth"
     all_results = []
 
     for cell_line, test_dir_path in cell_line_test_dirs.items():
@@ -343,6 +341,7 @@ if __name__ == "__main__":
         # 将每个细胞系的结果保存到单独的文件
         cell_line_output_csv = f"./work/output/analyze/random_perturbation_result/{cell_line}_exhaustive_results.csv"
         df_cell_line = pd.DataFrame(cell_line_results)
+        os.makedirs(os.path.dirname(cell_line_output_csv), exist_ok=True)
         df_cell_line.to_csv(cell_line_output_csv, index=False)
         print(f"\n{cell_line} 评估结果已保存到：{cell_line_output_csv}")
         # 将当前细胞系的结果添加到总结果中
