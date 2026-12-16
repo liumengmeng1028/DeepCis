@@ -233,12 +233,12 @@ if __name__ == "__main__":
     print(f"Loaded weights into model.")
 
     # 加载数据
-    enhancer_gene_path = "./work/output/K562/enhancer_gene_K562.csv"
+    enhancer_gene_path = "./inputs/output/K562/enhancer_gene_K562.csv"
     enhancer_gene_df = pd.read_csv(enhancer_gene_path)
     target_keys = enhancer_gene_df['gene_id'].drop_duplicates().tolist()
     print(f"[Main] 待分析基因数量: {len(target_keys)}")
 
-    test_path = './work/output/K562/sample/merged_K562_log_norm.h5'
+    test_path = './work/output/K562/sample/sample_overall_32_16_0703/merged_K562_log_norm.h5'
     test_loader = get_data_loader(test_path, target_keys=target_keys, batch_size=32, shuffle=False)
 
     # 验证加载的 key 是否匹配

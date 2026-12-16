@@ -251,12 +251,12 @@ def save_cre_attention_to_csv(attn, E_pos, mask=None, save_dir=None, key='sample
 if __name__ == "__main__":
 
     model = Model().to(device)
-    WEIGHTS = "./work/model_result_new/pretrain_0707/best_model_concat_32_global_add_hic_pretrain_20250709_093017.pth"
+    WEIGHTS = "./work/checkpoints/best_model_concat_32_global_add_hic_pretrain.pth"
     model = load_weights(model, WEIGHTS)
     model.eval()
     print("Loaded weights into model.")
 
-    cell_lines = ["GM12878"]
+    cell_lines = ["GM12878", "K562", "HepG2", "HeLaS3", "HCT116"]
     base_input_dir = "./work/output"
     for cell_line in cell_lines:
         input_dir = os.path.join(base_input_dir, cell_line, "sample", "sample_overall_32_16_0703")

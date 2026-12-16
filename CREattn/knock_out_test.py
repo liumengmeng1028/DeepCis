@@ -288,7 +288,7 @@ for cell in cell_lines:
                 knockout_dict = None
             else:
                 csv_path = f"./work/output/attn_result/pretrain/concat_32_global_add_hic/{cell}/{chr_name}_log_norm_with_norm/attention_results.csv"
-                 knockout_dict = extract_knockout_position(
+                knockout_dict = extract_knockout_position(
                     csv_path=csv_path,
                     knock_type=knock_type,
                     percent=knock_percent

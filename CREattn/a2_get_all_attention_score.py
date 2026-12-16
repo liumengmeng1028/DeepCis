@@ -300,9 +300,9 @@ def save_cre_attention_to_csv(attn, E_pos, mask=None, save_dir=None, key='sample
     os.makedirs(save_dir, exist_ok=True)
     # 去掉最后一个gene节点对应的行和列
     attn_cre_only = attn[:-1, :-1]
-    E_pos_cre = E_pos[:-1]
+    E_pos_cre = E_pos
     if mask is not None:
-        mask_cre = mask[:-1]
+        mask_cre = mask.astype(bool)
         # 只保留掩码为True的调控元件
         attn_cre_only = attn_cre_only[np.ix_(mask_cre, mask_cre)]
         E_pos_cre = E_pos_cre[mask_cre]
@@ -374,7 +374,7 @@ def plot_univariate_kdes(scores, distances, mask, key, save_dir='gene_img'):
 if __name__ == "__main__":
 
     model = Model().to(device)
-    WEIGHTS = "./work/model_result_new/pretrain_0707/best_model_concat_32_global_add_hic_pretrain_20250709_093017.pth"
+    WEIGHTS = "./work/checkpoints/best_model_concat_32_global_add_hic_pretrain.pth"
     model = load_weights(model, WEIGHTS)
     model.eval()
     print("Loaded weights into model.")
@@ -405,7 +405,7 @@ if __name__ == "__main__":
                     attn=attn_mean,
                     E_pos=E_pos_all[i],
                     mask=E_mask_all[i],
-                    save_dir=f'./work/output/attn_result/pretrain/concat_32_global_add_hic/{cell_line}/{file_name}/cre_attn_csvs',
+                    save_dir=f'./work/output/attn_result/pretrain/concat_32_global_add_hic/{cell_line}/{file_name}/cre_attn_csvs'
                     key=key
                 )
             print(f"\n{file_name}处理完成")
