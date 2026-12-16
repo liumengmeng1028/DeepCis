@@ -1,8 +1,5 @@
 import tempfile
 import os
-
-# 设置临时目录为其他位置
-tempfile.tempdir = '/data1/lixr/temp'
 import pandas as pd
 import torch
 from torch.utils.data import Dataset, DataLoader,get_worker_info
@@ -274,13 +271,11 @@ if __name__ == "__main__":
             f"使用 {torch.cuda.device_count()} 张 GPU：{', '.join([f'cuda:{i}' for i in range(torch.cuda.device_count())])}")
 
     cell_line_test_dirs = {
-        'HeLaS3': '/data1/lixr/output/sample_per_cell/HeLaS3/sample_overall_32_16_0703/',
-        'HepG2': '/data1/lixr/output/sample_per_cell/HepG2/sample_overall_32_16_0703/',
-        'GM12878': '/data1/lixr/output/sample_per_cell/GM12878/sample_overall_32_16_0703/',
-        'K562': '/data1/lixr/output/sample_per_cell/K562/sample_overall_32_16_0703/',
-        'HCT116': '/data1/lixr/output/sample_per_cell/HCT116/sample_overall_32_16_0703/',
-        # 'HepG2': '/data1/lixr/output/sample_per_cell/HepG2/sample_overall_32_16_0703/',
-        # 'HeLaS3': '/data1/lixr/output/sample_per_cell/HeLaS3/sample_overall_32_16_0703/',
+        'HeLaS3': './work/output/sample_per_cell/HeLaS3/sample_overall_32_16_0703/',
+        'HepG2': './work/output/sample_per_cell/HepG2/sample_overall_32_16_0703/',
+        'GM12878': './work/output/sample_per_cell/GM12878/sample_overall_32_16_0703/',
+        'K562': './work/output/sample_per_cell/K562/sample_overall_32_16_0703/',
+        'HCT116': './work/output/sample_per_cell/HCT116/sample_overall_32_16_0703/',
 
     }
     cell_line_keep_values = {
@@ -296,7 +291,7 @@ if __name__ == "__main__":
     #                "chr9", "chr10", "chr11", "chr12", "chr13", "chr14", "chr15", "chr16",
     #                "chr17", "chr18", "chr19", "chr20","chr21","chr22",}
 
-    WEIGHTS = "/data1/lixr/model_result_new/pretrain_0707/best_model_concat_32_global_add_hic_pretrain_20250709_093017.pth"
+    WEIGHTS = "./work/model_result_new/pretrain_0707/best_model_concat_32_global_add_hic_pretrain_20250709_093017.pth"
 
     all_results = []
 
@@ -346,7 +341,7 @@ if __name__ == "__main__":
                 print(f"[ERROR] 在评估 {cell_line} 的 {chr_name} 时发生错误: {e}")
                 continue
         # 将每个细胞系的结果保存到单独的文件
-        cell_line_output_csv = f"/data1/lixr/output/analyze/random_perturbation_result/{cell_line}_exhaustive_results.csv"
+        cell_line_output_csv = f"./work/output/analyze/random_perturbation_result/{cell_line}_exhaustive_results.csv"
         df_cell_line = pd.DataFrame(cell_line_results)
         df_cell_line.to_csv(cell_line_output_csv, index=False)
         print(f"\n{cell_line} 评估结果已保存到：{cell_line_output_csv}")
@@ -354,6 +349,6 @@ if __name__ == "__main__":
         all_results.extend(cell_line_results)
 
     df_all = pd.DataFrame(all_results)
-    output_csv = "/data1/lixr/output/analyze/random_perturbation_result/all_exhaustive_results.csv"
+    output_csv = "./work/output/analyze/random_perturbation_result/all_exhaustive_results.csv"
     df_all.to_csv(output_csv, index=False)
     print(f"\n 所有评估结果已保存到：{output_csv}")

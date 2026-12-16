@@ -168,20 +168,27 @@ if __name__ == "__main__":
     print(f"Using device: {device}")
 
     cell_line_test_dirs = {
-        'GM12878': '/data1/lixr/output/GM12878/sample/sample_overall_32_16_0703/',
-        'K562': '/data1/lixr/output/K562/sample/sample_overall_32_16_0703/',
-        'HepG2': '/data1/lixr/output/HepG2/sample/sample_overall_32_16_0703/',
-        'HeLaS3': '/data1/lixr/output/HeLaS3/sample/sample_overall_32_16_0703/',
-        'HCT116': '/data1/lixr/output/HCT116/sample/sample_overall_32_16_0703/',
+        'GM12878': './work/output/GM12878/sample/sample_overall_32_16_0703/',
+        'K562': './work/output/K562/sample/sample_overall_32_16_0703/',
+        'HepG2': './work/output/HepG2/sample/sample_overall_32_16_0703/',
+        'HeLaS3': './work/output/HeLaS3/sample/sample_overall_32_16_0703/',
+        'HCT116': './work/output/HCT116/sample/sample_overall_32_16_0703/',
+    }
+    all_autosomes = {f"chr{i}" for i in range(1, 23)}
+    cell_line_target_chrs = {
+        'GM12878': {"chr6"},
+        'K562': {"chr6"},
+        'HepG2': {"chr6"},
+        'HeLaS3': {"chr6"},
+        'HCT116': all_autosomes,
     }
     failed_chr = []
-    target_chrs = ["chr6"]
-
-    WEIGHTS = "/data1/lixr/model_result_new/pretrain_0707/best_model_concat_32_global_add_hic_pretrain_20250709_093017.pth"
+    WEIGHTS = "./work/checkpoints/best_model_concat_32_global_add_hic_pretrain.pth"
 
     for cell_line, test_dir_path in cell_line_test_dirs.items():
-        print(f"\n======== 正在评估细胞系: {cell_line} ========")
-
+        target_chrs = cell_line_target_chrs[cell_line]
+        print(f"\n======== 正在评估细胞系: {cell_line} (目标染色体数: {len(target_chrs)}) ========")
+        
         # 重新初始化模型并加载权重，确保每次评估都是从干净的模型开始
         model = Model().to(device)
         model = load_weights(model, WEIGHTS)
