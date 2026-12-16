@@ -3,9 +3,9 @@ from torch import nn
 import torch.nn.functional as F
 from torch.cuda import device
 
-from gate_base_model import BaseModel
-from gate_attention import TransformerEncoder
-from gate_positional_encoding import RelativePositionBias
+from .gate_base_model import BaseModel
+from .gate_attention import TransformerEncoder
+from .gate_positional_encoding import RelativePositionBias
 
 class WConv(nn.Module):
     def __init__(self, **kwargs):
