@@ -1,6 +1,6 @@
 # Input data
 
-The accessions below follow Supplementary Table 1. Search [ENCODE](https://www.encodeproject.org/) for `ENCFF` files and [4D Nucleome](https://data.4dnucleome.org/) for `4DNFI` files. Candidate cis-regulatory elements come from [SCREEN](https://screen.encodeproject.org/). A dash means no accession was listed. Keep the assay order consistent across cell lines and document the handling of missing signals.
+The accessions below follow Supplementary Table 1. Search [ENCODE](https://www.encodeproject.org/) for `ENCFF` files and [4D Nucleome](https://data.4dnucleome.org/) for `4DNFI` files. Candidate cis-regulatory elements (cCREs) are obtained from [SCREEN](https://screen.encodeproject.org/). All models expect a fixed 16-channel epigenomic input tensor per cCRE in consistent assay order; because `EP300` ChIP-seq data are unavailable for `HCT116` (`-`), the `EP300` channel is zero-padded during sample construction to preserve input dimensionality.
 
 | Assay | GM12878 | HepG2 | K562 | HeLaS3 | HCT116 |
 |---|---|---|---|---|---|
@@ -23,26 +23,25 @@ The accessions below follow Supplementary Table 1. Search [ENCODE](https://www.e
 | Hi-C | ENCFF256UOW | ENCFF306VTV | ENCFF616PUW | 4DNFIBY3UHJB | 4DNFIXB4O92R |
 | polyA plus RNA-seq | ENCFF783CHM<br>ENCFF485OUK<br>ENCFF673WNZ<br>ENCFF741PAY | ENCFF977QAI<br>ENCFF642NRP<br>ENCFF416RHJ<br>ENCFF938LTW | ENCFF741NSE<br>ENCFF752DDP<br>ENCFF337XTV<br>ENCFF173RJM | ENCFF798WQM<br>ENCFF975NGG<br>ENCFF364YCB<br>ENCFF008ARC | ENCFF654QMA<br>ENCFF003PGO<br>ENCFF651GQO<br>ENCFF964VPA |
 
-## File layout
+## Intermediate file layout
 
-Run commands from the repository root. The sample paths refer to local working directories. Keep each input aligned to the same genome assembly and coordinate convention.
+All inputs should be aligned to the same genome assembly (`GRCh38`) and coordinate convention:
 
-- `inputs/output/<cell>/merged/merged_<chr>_signals.csv` contains `chrom`, `start`, `end`, `position` and 16 signal columns. The scaler ignores `range_key` and `ATAC_signal`.
-- `inputs/matrices/<cell>/<chr>_cCRE_matrix.npz` contains the cCRE contact array `new_matrix`. Preserve the corresponding `chrom_info` row order from `d3_map_cool_cre.py`.
-- SVD output `<chr>_cCRE_matrix_32d.csv` or `<chr>_cCRE_matrix_64d.csv` contains numeric components only. Before sample packing, prepend the original `chrom`, `start`, `end` columns in the same order and save as `<chr>_cCRE_matrix.csv` in a dimension-specific directory. Check row counts and update `hic_dir` and `feature_dir` in the packer.
-- For example, `dataprocessing/f2_sample_packing_overall_9.py` illustrates HCT116 packing for 32 components. Set `params`, the TPM file and the log path first. Create all parent directories used by log handlers. The numbered packers represent alternatives for different inputs.
+- `inputs/output/<cell>/merged/merged_<chr>_signals.csv`: contains `chrom`, `start`, `end`, `position`, and the 16 epigenomic signal columns (excluding `range_key` and `ATAC_signal` during scaling).
+- `inputs/matrices/<cell>/<chr>_cCRE_matrix.npz`: contains the cCRE Hi-C contact array `new_matrix`, preserving the `chrom_info` row order from `dataprocessing/d3_map_cool_cre.py`.
+- `<chr>_cCRE_matrix_32d.csv` / `<chr>_cCRE_matrix_64d.csv`: truncated SVD outputs containing numeric components; prepend the matching `chrom`, `start`, `end` columns and save as `<chr>_cCRE_matrix.csv` prior to sample packing (see `dataprocessing/f2_sample_packing_overall_9.py` for an example).
 
-## Example HDF5 schema
+## HDF5 input schema
 
-Each gene has its own group. The 32-component spatial addition model expects these datasets before batching.
+Each gene is stored as a separate HDF5 group. The 32-component spatial-addition model expects the following datasets per gene before batching:
 
-| Dataset | Shape | Meaning |
+| Dataset | Shape | Description |
 |---|---|---|
-| `E_base` | 180 × 350 | Encoded bases |
+| `E_base` | 180 × 350 | Encoded DNA sequence bases |
 | `E_feature` | 180 × 350 × 16 | Base-level epigenomic signals |
-| `E_hic` | 180 × 32 | Spatial features |
-| `E_pos`, `E_mask` | 180 each | Element positions and valid tokens |
-| `G_pos`, `G_gpos` | 1 and 2000 | TSS and gene-window coordinates |
-| `tpm` | 1 | Expression before the training loader applies `log1p` |
+| `E_hic` | 180 × 32 | Truncated SVD 3D spatial features |
+| `E_pos`, `E_mask` | 180 each | cCRE genomic positions and valid-token mask |
+| `G_pos`, `G_gpos` | 1 and 2000 | Target gene TSS and gene-window coordinates |
+| `tpm` | 1 | Raw TPM expression (transformed via `log1p` in the loader) |
 
-Additional analyses use K562 enhancer labels and gene IDs, FANTOM5 annotations, dbSUPER, TF peaks and signal tracks, and TF–target annotations. The manuscript describes the data sources. This repository contains no sequencing files or model weights.
+Downstream analyses additionally use K562 CRISPR enhancer benchmarks, FANTOM5 annotations, dbSUPER super-enhancers, ENCODE TF ChIP-seq tracks, and hTFtarget/TRRUST TF–target annotations as described in the manuscript.
