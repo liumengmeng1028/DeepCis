@@ -16,7 +16,7 @@ import torch.nn.functional as F
 
 device = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
 
-log_file = './work/test/get_K562_attention_score.log'
+log_file = '/data1/lixr/test/get_K562_attention_score.log'
 logging.basicConfig(level=logging.INFO,  # 设置日志级别为INFO
                     format='%(asctime)s - %(levelname)s - %(message)s',
                     handlers=[logging.StreamHandler(),  # 输出到控制台
@@ -162,9 +162,10 @@ def evaluate(model, data_loader, device):
 def analyze_attention(attentions, keys, E_pos_all, G_pos_all, E_mask_all, method="mean", CRE_N=180):
     """Extract gene-query -> cCRE-key scores from final-layer attention logits.
 
-    ``attentions`` contains pre-softmax logits, not attention probabilities.
-    RCS is defined as the within-gene z-score of the mean per-head softmax
-    probabilities. ``attn_score`` is retained as a legacy diagnostic logit.
+    ``attentions`` contains pre-softmax logits.
+    Raw RCS (``attn_score``) is the head-averaged pre-softmax logit across all
+    attention heads. Normalized RCS (``normalized_attn_score``) applies a
+    within-gene softmax over all valid cCREs.
     """
     if method != "mean":
         raise ValueError("RCS requires mean aggregation across attention heads")
@@ -181,20 +182,16 @@ def analyze_attention(attentions, keys, E_pos_all, G_pos_all, E_mask_all, method
         # Shape: [heads, query, key]. Last query is the target gene;
         # preceding keys are cCREs. Returned values are pre-softmax logits.
         cre_logits = np.asarray(attn)[:, -1, :-1][:, valid_idx]
-        shifted = cre_logits - cre_logits.max(axis=1, keepdims=True)
-        head_weights = np.exp(shifted)
-        head_weights /= head_weights.sum(axis=1, keepdims=True)
 
+        # Step 1: Head-averaged pre-softmax logits (RCS_raw)
         mean_logit = cre_logits.mean(axis=0)
-        attention_weight = head_weights.mean(axis=0)
-        std = attention_weight.std(ddof=0)
-        rcs_zscore = (
-            (attention_weight - attention_weight.mean()) / std
-            if std > 0
-            else np.zeros_like(attention_weight)
-        )
 
-        order = np.argsort(attention_weight)[::-1][: min(CRE_N, valid_idx.size)]
+        # Step 2: Within-gene softmax over all valid cCREs (RCS_norm)
+        shifted = mean_logit - mean_logit.max()
+        exp_scores = np.exp(shifted)
+        normalized_scores = exp_scores / exp_scores.sum()
+
+        order = np.argsort(normalized_scores)[::-1][: min(CRE_N, valid_idx.size)]
         selected_idx = valid_idx[order]
         element_pos = np.asarray(sample_E_pos)[selected_idx]
 
@@ -203,24 +200,22 @@ def analyze_attention(attentions, keys, E_pos_all, G_pos_all, E_mask_all, method
             "G_pos": gene_pos,
             "E_pos": element_pos.tolist(),
             "scores": mean_logit[order].tolist(),
-            "normalized_scores": attention_weight[order].tolist(),
-            "rcs_zscores": rcs_zscore[order].tolist(),
+            "normalized_scores": normalized_scores[order].tolist(),
             "distances": np.abs(element_pos - gene_pos).tolist(),
         })
     return results
 
 def save_results(results, save_dir=None):
     os.makedirs(save_dir, exist_ok=True)
-    csv_path = os.path.join(save_dir, f"attention_results.csv")
+    csv_path = os.path.join(save_dir, "attention_results.csv")
 
-    df =pd.DataFrame([
+    df = pd.DataFrame([
         {
             "sample_key": r["key"],
             "G_pos": r["G_pos"],
             "top_E_pos": ",".join(map(str, r["E_pos"])),
-            "attn_score":",".join(map(lambda x: f"{x:.6f}",r["scores"])),
+            "attn_score": ",".join(map(lambda x: f"{x:.6f}", r["scores"])),
             "normalized_attn_score": ",".join(map(lambda x: f"{x:.8f}", r["normalized_scores"])),
-            "rcs_zscore": ",".join(map(lambda x: f"{x:.6f}", r["rcs_zscores"])),
             "distance_to_g": ",".join(map(str, r["distances"]))
         }
         for r in results
@@ -229,21 +224,20 @@ def save_results(results, save_dir=None):
     print(f"结果已保存至{csv_path}")
     return csv_path
 
-
 if __name__ == "__main__":
     # 设备配置
     model = Model().to(device)
-    WEIGHTS = "./work/model_result_new/pretrain_0707/best_model_concat_32_global_add_hic_pretrain_20250709_093017.pth"
+    WEIGHTS = "/data1/lixr/model_result_new/pretrain_0707/best_model_concat_32_global_add_hic_pretrain_20250709_093017.pth"
     model = load_weights(model, WEIGHTS)
     print(f"Loaded weights into model.")
 
     # 加载数据
-    enhancer_gene_path = "./inputs/output/K562/enhancer_gene_K562.csv"
+    enhancer_gene_path = "/data2/home/lixr/output/K562/enhancer_gene_K562.csv"
     enhancer_gene_df = pd.read_csv(enhancer_gene_path)
     target_keys = enhancer_gene_df['gene_id'].drop_duplicates().tolist()
     print(f"[Main] 待分析基因数量: {len(target_keys)}")
 
-    test_path = './work/output/K562/sample/merged_K562_log_norm.h5'
+    test_path = '/data1/lixr/output/K562/sample/merged_K562_log_norm.h5'
     test_loader = get_data_loader(test_path, target_keys=target_keys, batch_size=32, shuffle=False)
 
     # 验证加载的 key 是否匹配
@@ -254,5 +248,9 @@ if __name__ == "__main__":
 
     # 分析注意力
     results = analyze_attention(attentions, keys, E_pos_all, G_pos_all, E_mask_all, method="mean", CRE_N=180)
-    result_dir = "./work/output/attn_result/pretrain/concat_32_global_add_hic/ONLY_K562_with_norm/"
+    result_dir = "/data1/lixr/output/attn_result/pretrain/concat_32_global_add_hic/ONLY_K562_with_norm/"
     save_results(results, save_dir=result_dir)
+
+
+
+

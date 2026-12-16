@@ -23,6 +23,8 @@ device = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
 
 def extract_knockout_position(csv_path, knock_type="top", percent=0.1):
     assert knock_type in ["top", "bottom"], "knock_type 必须是 'top' 或 'bottom'"
+    if percent <= 0:
+        return None
     try:
         df = pd.read_csv(csv_path)
     except FileNotFoundError:
@@ -209,11 +211,11 @@ def load_weights(model, weight_path):
 # 设备配置
 model =Model().to(device)
 
-cell_lines = ["GM12878", "K562", "HepG2", "HeLaS3", "HCT116", "IMR90"]
+cell_lines = ["GM12878", "K562", "HepG2", "HeLaS3", "HCT116"]
 knock_strategies = [("top", 0), ("top", 0.05), ("top", 0.1), ("top", 0.15), ("top", 0.2), ("top", 0.25), ("top", 0.3),
                     ("bottom", 0.05), ("bottom", 0.1), ("bottom", 0.15), ("bottom", 0.2), ("bottom", 0.25), ("bottom", 0.3)]
 
-WEIGHTS = "./work/model_result_new/pretrain_0707/best_model_concat_32_global_add_hic_pretrain_20250709_093017.pth"
+WEIGHTS = "/data1/lixr/model_result_new/pretrain_0707/best_model_concat_32_global_add_hic_pretrain_20250709_093017.pth"
 model = load_weights(model, WEIGHTS)
 print(f"Loaded weights into model.")
 
@@ -223,7 +225,7 @@ all_metrics_records = []
 for cell in cell_lines:
     print(f"\n正在处理细胞系：{cell}")
 
-    test_dir = f'./work/output/{cell}/sample/sample_overall_32_16_0703'
+    test_dir = f'/data1/lixr/output/{cell}/sample/sample_overall_32_16_0703'
     h5_files = sorted([
         os.path.join(test_dir, f)
         for f in os.listdir(test_dir)
@@ -231,7 +233,7 @@ for cell in cell_lines:
     ])
 
     # 为每个细胞系创建输出目录
-    cell_output_dir = f"./work/output/analyze/{cell}"
+    cell_output_dir = f"/data1/lixr/output/analyze/{cell}"
     os.makedirs(cell_output_dir, exist_ok=True)
 
     # 处理每个染色体
@@ -284,13 +286,16 @@ for cell in cell_lines:
             strategy_name = f"{knock_type}_{int(knock_percent * 100)}percent"
             print(f"  评估策略: {strategy_name}")
 
-            # 获取敲除位置
-            csv_path = f"./work/output/attn_result/pretrain/concat_32_global_add_hic/{cell}/{chr_name}_log_norm_with_norm/attention_results.csv"
-            knockout_dict = extract_knockout_position(
-                csv_path=csv_path,
-                knock_type=knock_type,
-                percent=knock_percent
-            )
+            # 获取敲除位置（0% 对照时不传入 knockout_dict，确保真正未遮蔽基线）
+            if knock_percent == 0:
+                knockout_dict = None
+            else:
+                csv_path = f"/data1/lixr/output/attn_result/pretrain/concat_32_global_add_hic/{cell}/{chr_name}_log_norm_with_norm/attention_results.csv"
+                knockout_dict = extract_knockout_position(
+                    csv_path=csv_path,
+                    knock_type=knock_type,
+                    percent=knock_percent
+                )
 
             # 获取预测结果
             test_loader = get_data_loader(h5_path, batch_size=32, shuffle=False, knockout_dict=knockout_dict)
@@ -318,6 +323,6 @@ for cell in cell_lines:
 print("\n保存所有metrics...")
 # 保存所有metrics到一个文件
 all_metrics_df = pd.DataFrame(all_metrics_records)
-metrics_output_path = "./work/output/analyze/all_evaluation_metrics.csv"
+metrics_output_path = "/data1/lixr/output/analyze/all_evaluation_metrics.csv"
 all_metrics_df.to_csv(metrics_output_path, index=False)
 print(f"已保存所有metrics到: {metrics_output_path}")
