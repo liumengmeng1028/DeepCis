@@ -11,7 +11,7 @@ This repository accompanies *DeepCis: A Transformer-based Multi-Omics Framework 
 From a Linux shell with Python available, run the lightweight preprocessing check in an isolated environment:
 
 ```bash
-git clone --branch v1.0-manuscript https://github.com/liumengmeng1028/DeepCis.git
+git clone [https://github.com/liumengmeng1028/DeepCis.git](https://github.com/liumengmeng1028/DeepCis.git)
 cd DeepCis
 python -m venv .venv
 source .venv/bin/activate
@@ -84,4 +84,4 @@ The manuscript uses GM12878, HepG2, K562, and HeLaS3 for model development, rese
 
 ## Attribution and license
 
-Portions of the Transformer implementation derive from [CREaTor](https://github.com/DLS5-Omics/CREaTor). Original copyright notices are retained. See the [GNU General Public License](LICENSE) and individual source headers for details. When reporting results, please record the Git commit, input accessions, data split, checkpoint, and software environment.
+Portions of the Transformer implementation derive from [CREaTor](https://hub.com/DLS5-Omics/CREaTor). Original copyright notices are retained. See the [GNU General Public License](LICENSE) and individual source headers for details. When reporting results, please record the  commit, input accessions, data split, checkpoint, and software environment.
