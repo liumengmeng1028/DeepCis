@@ -8,8 +8,7 @@ def merge_h5_files(output_path, h5_file_paths):
     with h5py.File(output_path, 'w') as f_out:
         for h5_path in h5_file_paths:
             if not os.path.exists(h5_path):
-                print(f"File not found: {h5_path}")
-                continue
+                raise FileNotFoundError(f"Missing required HDF5 file: {h5_path}")
 
             parts = os.path.normpath(h5_path).split(os.sep)
             cell_type = parts[-4]
@@ -37,10 +36,11 @@ if __name__ == "__main__":
 
     for dir_name in target_dirs:
         dir_path = os.path.join(args.input_root, dir_name, 'sample', f'sample_overall_{args.dim}_16_0703')
-        if os.path.exists(dir_path):
-            train_paths.extend(os.path.join(dir_path, f) for f in train_chroms)
-            valid_paths.append(os.path.join(dir_path, 'chr16_log_norm.h5'))
-            test_paths.append(os.path.join(dir_path, 'chr6_log_norm.h5'))
+        if not os.path.exists(dir_path):
+            raise FileNotFoundError(f"Missing cell sample directory: {dir_path}")
+        train_paths.extend(os.path.join(dir_path, f) for f in train_chroms)
+        valid_paths.append(os.path.join(dir_path, 'chr16_log_norm.h5'))
+        test_paths.append(os.path.join(dir_path, 'chr6_log_norm.h5'))
 
     out_dir = os.path.join(args.output_root, f'sample_overall_{args.dim}_16_0707')
     merge_h5_files(os.path.join(out_dir, "merged_train_log_norm.h5"), train_paths)
