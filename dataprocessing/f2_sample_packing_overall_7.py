@@ -38,7 +38,7 @@ def save_to_h5(output_path, chrom_data):
 
 
 def load_global_tpm():
-    tpm_path = os.path.join("/data2/home/lixr/data/RNA/GM12878/GM12878_gene_tss_by_max_expr.csv")
+    tpm_path = os.path.join("./inputs/data/RNA/GM12878/GM12878_gene_tss_by_max_expr.csv")
     tpm_df = pd.read_csv(tpm_path, sep=',', usecols=["gene_id", "gene_average"])
     return tpm_df
 # 加载合并基因和TPM数据
@@ -192,11 +192,11 @@ def process_chromosome(chrom, params):
 def main():
 
     params = {
-        'gene_dir': "/data2/home/lixr/output/GM12878/up_down_CRE/all_0703",
-        'feature_dir': "/data2/home/lixr/output/GM12878/feature_normalized/log_norm_chip",
-        'base_dir': "/data2/home/lixr/output/GM12878/encoded_DNA_base",
-        'hic_dir': "/data2/home/lixr/output/GM12878/CRE_reduce/CRE_matrix_64d/SVD/",
-        'output_dir': "/data1/lixr/output/GM12878/sample/sample_overall_64_16_0703/",
+        'gene_dir': "./inputs/output/GM12878/up_down_CRE/all_0703",
+        'feature_dir': "./work/preprocessing/normalized/GM12878",
+        'base_dir': "./inputs/output/GM12878/encoded_DNA_base",
+        'hic_dir': "./inputs/output/GM12878/CRE_reduce/CRE_matrix_64d/SVD/",
+        'output_dir': "./work/output/GM12878/sample/sample_overall_64_16_0703/",
     }
     os.makedirs(params['output_dir'], exist_ok=True)
 

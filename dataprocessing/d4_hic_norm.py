@@ -1,4 +1,4 @@
-"""Chromosome-wise Hi-C SVD with explicit provenance (P0 audit; P1 public-space refactor pending)."""
+﻿"""Chromosome-wise Hi-C SVD with explicit provenance (P0 audit; P1 public-space refactor pending)."""
 from __future__ import annotations
 import argparse
 import json
